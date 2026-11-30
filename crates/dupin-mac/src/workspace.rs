@@ -90,6 +90,15 @@ pub fn application_path(bundle_id: &str) -> Option<PathBuf> {
     })
 }
 
+/// The Finder display name of the app Launch Services finds for `bundle_id`.
+pub fn application_name(bundle_id: &str) -> Option<String> {
+    let path = application_path(bundle_id)?;
+    let name = NSFileManager::defaultManager()
+        .displayNameAtPath(&NSString::from_str(&path.to_string_lossy()))
+        .to_string();
+    Some(name.trim_suffix(".app").to_owned())
+}
+
 fn open_app(bundle_id: &str, hide_if_frontmost: bool) -> Result<(), String> {
     let workspace = NSWorkspace::sharedWorkspace();
     let identifier = NSString::from_str(bundle_id);

@@ -44,13 +44,14 @@ pub(super) fn exclusions(s: &Prefs, k: &Kit) -> El {
             && seen.insert(id.as_str())
     }) {
         let app = id.clone();
+        let name = dupin_mac::workspace::application_name(id).unwrap_or_else(|| id.clone());
         let button = Button::new("Remove")
             .disabled(locked)
             .on_press(move |s: &mut Prefs| set_ignored(s, &app, false))
             .build(k)
             .key(format!("clipboard-unexclude-{id}"))
-            .label(format!("Remove clipboard exclusion for {id}"));
-        rows.push(setting(k, &icons::SHIELD, id, None, button));
+            .label(format!("Remove clipboard exclusion for {name}"));
+        rows.push(setting(k, &icons::SHIELD, &name, None, button));
     }
     card(k, rows).key("clipboard-exclusions")
 }
