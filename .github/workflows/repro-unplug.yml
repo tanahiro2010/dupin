@@ -23,18 +23,18 @@ jobs:
         run: |
           system_profiler SPDisplaysDataType || true
           sw_vers
-      - name: Closed, 1x external
+      - name: Hidden, 1x external
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/closed-1x 2560 1440 0 closed
-      - name: Closed, 2x external
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/hidden-1x 2560 1440 0 hidden
+      - name: Hidden, 2x external
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/closed-2x 1440 900 1 closed
-      - name: Open, 1x external
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/hidden-2x 1440 900 1 hidden
+      - name: Visible, 1x external
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/open-1x 2560 1440 0 open
-      - name: Open, 2x external
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/visible-1x 2560 1440 0 visible
+      - name: Visible, 2x external
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/open-2x 1440 900 1 open
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/visible-2x 1440 900 1 visible
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
