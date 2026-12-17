@@ -1,7 +1,8 @@
 name: Repro unplug
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [repro/unplug]
 
 permissions:
   contents: read
