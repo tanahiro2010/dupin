@@ -176,6 +176,7 @@ pub(crate) fn run() {
     let radius = config.theme.corner_radius as f32;
     let mut registered = false;
     let quick_look = Rc::new(RefCell::new(None));
+    let displays_panel = handle.clone();
     let app = app
         .init({
             let handle = handle.clone();
@@ -224,7 +225,8 @@ pub(crate) fn run() {
         .on_quit(ui::Ui::stop_child_processes)
         .on_close(ui::Ui::closed)
         .on_reopen(ui::Ui::reopened)
-        .on_focus(ui::Ui::focus_changed);
+        .on_focus(ui::Ui::focus_changed)
+        .on_displays(move |_, _| displays_panel.update(|ui, tx| ui.displays_changed(tx)));
 
     rune::run_windows(move |_| {
         let options = WindowOptions::launcher_panel().macos(|native| native.corner_radius(radius));

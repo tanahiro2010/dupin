@@ -32,6 +32,12 @@ impl Ui {
         self.show_now(tx);
     }
 
+    pub fn displays_changed(&mut self, tx: &mut Tx) {
+        if self.shown {
+            self.place_panel(tx);
+        }
+    }
+
     fn closing(&self) -> bool {
         !self.shown && self.me.is_visible()
     }
