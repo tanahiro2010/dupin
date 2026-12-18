@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15, macos-15-intel]
+        os: [macos-26, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -27,18 +27,30 @@ jobs:
         run: |
           system_profiler SPDisplaysDataType || true
           sw_vers
-      - name: Hidden, 1x external
+      - name: Top hidden, 1x
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/hidden-1x 2560 1440 0 hidden
-      - name: Hidden, 2x external
+        env:
+          POSITION: top
+          ROWS: "8"
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-hidden-1x 2560 1440 0 hidden
+      - name: Top hidden, 2x
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/hidden-2x 1440 900 1 hidden
-      - name: Visible, 1x external
+        env:
+          POSITION: top
+          ROWS: "8"
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-hidden-2x 1440 900 1 hidden
+      - name: Top visible, 1x
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/visible-1x 2560 1440 0 visible
-      - name: Visible, 2x external
+        env:
+          POSITION: top
+          ROWS: "8"
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-visible-1x 2560 1440 0 visible
+      - name: Top visible, 2x
         if: always()
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/visible-2x 1440 900 1 visible
+        env:
+          POSITION: top
+          ROWS: "8"
+        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-visible-2x 1440 900 1 visible
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

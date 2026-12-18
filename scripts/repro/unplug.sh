@@ -16,7 +16,7 @@ bin=$(cd "$(dirname "$bin")" && pwd)/$(basename "$bin")
 clang -fobjc-arc -framework Foundation -framework CoreGraphics "$root/scripts/repro/vdisplay.m" -o "$out/vdisplay" || exit 1
 clang -fobjc-arc -framework AppKit -framework CoreGraphics "$root/scripts/repro/probe.m" -o "$out/probe" || exit 1
 
-printf 'hotkey = "alt+space"\nposition = "center"\nrows = "auto"\n' > "$out/config/dupin/config.toml"
+printf 'hotkey = "alt+space"\nposition = "%s"\nrows = %s\n' "${POSITION:-center}" "${ROWS:-\"auto\"}" > "$out/config/dupin/config.toml"
 
 export XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" XDG_RUNTIME_DIR="$out/runtime" DUPIN_TRACE=1
 
