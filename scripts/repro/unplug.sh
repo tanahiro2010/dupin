@@ -27,7 +27,7 @@ snap() {
     { echo "== $name"; "$out/probe"; } | tee -a "$out/summary.txt"
 }
 
-summon() { "$bin" open >> "$out/open.log" 2>&1; }
+summon() { "$bin" open ${QUERY:+--query "$QUERY"} >> "$out/open.log" 2>&1; }
 
 hide() {
     osascript -e 'tell application "System Events" to key code 53' >> "$out/hide.log" 2>&1 \
