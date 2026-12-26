@@ -58,6 +58,7 @@ struct State {
     forgotten: u64,
     failed: Option<Arc<Preferences>>,
     refreshing: bool,
+    applies: u64,
 }
 
 impl Default for Cached {
@@ -86,6 +87,7 @@ impl Cached {
                 forgotten: 0,
                 failed: None,
                 refreshing: false,
+                applies: 0,
             }),
             bytes: AtomicUsize::new(0),
             used: AtomicU64::new(0),
@@ -165,9 +167,9 @@ impl Cached {
         convert: &dyn Convert,
     ) -> bool {
         let release = DropGuard::new(&self.shared, |shared| shared.lock().refreshing = false);
-        let (mut cursor, forgotten) = {
+        let (mut cursor, forgotten, applies) = {
             let state = self.shared.lock();
-            (state.cursor.clone(), state.forgotten)
+            (state.cursor.clone(), state.forgotten, state.applies)
         };
         let now = Instant::now();
         let mut reason = Reason::Expired;
@@ -195,6 +197,7 @@ impl Cached {
         let unchanged = state.generation == generation
             && state.forgotten == forgotten
             && self.shared.forgotten.load(Ordering::Acquire) == forgotten
+            && state.applies == applies
             && state.due.is_none()
             && state
                 .preferences
@@ -392,6 +395,7 @@ impl State {
             self.forget();
             return Err(RunError::Failed(rejected(&problem)));
         }
+        self.applies += 1;
         self.cursor = page.cursor;
         self.expires = page
             .ttl
@@ -802,6 +806,68 @@ mod tests {
         );
         assert_eq!(cached.len(), 0);
         assert_eq!(cached.stale(keyword(&preferences)), None);
+    }
+
+    #[test]
+    fn a_stale_answer_is_dropped_when_a_newer_one_arrived_while_it_was_asked_for() {
+        let cached = Cached::default();
+        let preferences = none();
+        let both = || {
+            Ok(page(
+                PageChange::Reset {
+                    rows: vec![row("a", "Alpha"), row("b", "Beta")],
+                },
+                "1",
+                false,
+            ))
+        };
+        cached
+            .search("", 10, keyword(&preferences), &mut |_, _, _| both(), ENTRY)
+            .unwrap();
+        let mut asked = Vec::new();
+        cached.refresh_stale(
+            &preferences,
+            None,
+            &mut |_, _, _| {
+                cached.invalidate();
+                cached
+                    .search(
+                        "",
+                        10,
+                        keyword(&preferences),
+                        &mut |cursor, reason, _| {
+                            asked.push((cursor.map(str::to_owned), reason));
+                            Ok(page(
+                                PageChange::Update {
+                                    prepend: Vec::new(),
+                                    append: Vec::new(),
+                                    replace: Vec::new(),
+                                    remove: vec!["a".into()],
+                                },
+                                "2",
+                                false,
+                            ))
+                        },
+                        ENTRY,
+                    )
+                    .unwrap();
+                both()
+            },
+            ENTRY,
+        );
+        assert_eq!(asked, [(Some("1".into()), Reason::Invalidated)]);
+        let mut never = |_: Option<&str>, _, _: &Arc<Preferences>| -> Result<CataloguePage, RunError> {
+            panic!("the newer answer is still held")
+        };
+        assert_eq!(
+            titles(
+                &cached
+                    .search("", 10, keyword(&preferences), &mut never, ENTRY)
+                    .unwrap()
+            ),
+            ["Beta"]
+        );
+        assert_eq!(cached.shared.lock().cursor.as_deref(), Some("2"));
     }
 
     #[test]
