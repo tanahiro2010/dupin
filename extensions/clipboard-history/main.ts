@@ -352,6 +352,7 @@ async function changes(cursor: Cursor, prefs: Preferences): Promise<ItemsResult 
 	}
 	const fresh = page.records.filter((record) => seqOf(record) > cursor.newestSeq);
 	if (fresh.length === page.records.length && page.next) return null;
+	const held = new Set(page.records.filter((record) => isCopy(data(record))).map(({ id }) => id));
 	const cutoff = cutoffOf(prefs);
 	const shown: { record: StoredRecord; copy: Copy; view: View; min: number }[] = [];
 	const remove: string[] = [];
@@ -362,7 +363,7 @@ async function changes(cursor: Cursor, prefs: Preferences): Promise<ItemsResult 
 		seq = Math.max(seq, stored.seq ?? 0);
 		if (stored.kind === 'cleared') return null;
 		if (stored.kind === 'removed') {
-			remove.push(...stored.ids);
+			remove.push(...stored.ids.filter((id) => !held.has(id)));
 			notes.push(record.id);
 			continue;
 		}

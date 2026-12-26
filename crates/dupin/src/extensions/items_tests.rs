@@ -650,12 +650,11 @@ impl History {
         }
     }
 
-    fn titles(&self, query: &str) -> Vec<String> {
+    fn batches(&self, query: &str) -> Vec<Batch> {
         let call = self
             .bridge
             .call(&self.extension.package, dupin_extension_bridge::Trigger::Query);
-        let batches = self
-            .extension
+        self.extension
             .catalogue(
                 query,
                 50,
@@ -664,8 +663,14 @@ impl History {
                 Role::Keyword,
                 None,
             )
-            .unwrap();
-        titles(&batches).into_iter().map(str::to_owned).collect()
+            .unwrap()
+    }
+
+    fn titles(&self, query: &str) -> Vec<String> {
+        titles(&self.batches(query))
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
     }
 
     fn copy(&self, text: &str) {
@@ -789,6 +794,69 @@ fn a_full_clipboard_history_gives_up_its_oldest_copies_for_new_text() {
     assert!(listed[0].starts_with("copy19 "), "{listed:?}");
     assert!(listed.len() < 20, "{listed:?}");
     assert!(history.titles("copy0").is_empty());
+}
+
+struct CopyingDuringDelete {
+    inner: Arc<dyn dupin_extension_host::Services>,
+    extension: Arc<Extension>,
+    text: &'static str,
+}
+
+impl dupin_extension_host::Services for CopyingDuringDelete {
+    fn call(
+        &self,
+        request: dupin_extension_host::HostRequest,
+        op: &str,
+        args: &[u8],
+        deadline: std::time::Instant,
+        cancelled: &std::sync::atomic::AtomicBool,
+    ) -> Vec<u8> {
+        let reply = self.inner.call(request, op, args, deadline, cancelled);
+        if op == "storage.delete" {
+            self.extension
+                .event(
+                    "clipboard",
+                    &serde_json::json!({ "type": "text", "text": self.text }),
+                    crate::extensions::deadline_in(Duration::from_secs(60)),
+                    &self.inner,
+                )
+                .unwrap();
+        }
+        reply
+    }
+
+    fn ended(&self, run: u64, answered: &[u32]) {
+        self.inner.ended(run, answered);
+    }
+}
+
+#[test]
+fn copying_a_row_again_while_it_is_deleted_keeps_the_new_copy_listed() {
+    dupin_extension_host::skip_inside_a_sandbox!();
+    let history = History::new(&clipboard_history(), Vec::new());
+    history.copy("foo");
+    assert_eq!(history.titles(""), ["foo"]);
+    let id = history.batches("")[0].items[0].id.clone();
+    let call = history.bridge.call(
+        &history.extension.package,
+        dupin_extension_bridge::Trigger::Activation,
+    );
+    let services: Arc<dyn dupin_extension_host::Services> = Arc::new(CopyingDuringDelete {
+        inner: call.services.clone(),
+        extension: history.extension.clone(),
+        text: "foo",
+    });
+    history
+        .extension
+        .act(
+            "remove",
+            &serde_json::json!({ "id": id }),
+            &dupin_js_runtime::PageContext::default(),
+            crate::extensions::deadline_in(Duration::from_secs(60)),
+            &services,
+        )
+        .unwrap();
+    assert_eq!(history.titles(""), ["foo"]);
 }
 
 #[test]
