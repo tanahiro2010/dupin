@@ -30,10 +30,21 @@
 
 static void stop(int signal) { _exit(0); }
 
+static BOOL make_main(CGDirectDisplayID display) {
+    CGDirectDisplayID previous = CGMainDisplayID();
+    if (previous == display) return YES;
+    CGDisplayConfigRef config;
+    if (CGBeginDisplayConfiguration(&config) != kCGErrorSuccess) return NO;
+    CGRect bounds = CGDisplayBounds(display);
+    CGConfigureDisplayOrigin(config, display, 0, 0);
+    CGConfigureDisplayOrigin(config, previous, (int32_t)bounds.size.width, 0);
+    return CGCompleteDisplayConfiguration(config, kCGConfigureForSession) == kCGErrorSuccess;
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc < 4) {
-            fprintf(stderr, "usage: vdisplay <width> <height> <hidpi 0|1>\n");
+            fprintf(stderr, "usage: vdisplay <width> <height> <hidpi 0|1> [main]\n");
             return 2;
         }
         unsigned int width = (unsigned int)atoi(argv[1]);
@@ -61,6 +72,14 @@ int main(int argc, char **argv) {
         if (![display applySettings:settings]) {
             fprintf(stderr, "could not apply settings\n");
             return 1;
+        }
+        if (argc > 4 && strcmp(argv[4], "main") == 0) {
+            BOOL promoted = NO;
+            for (int attempt = 0; attempt < 50 && !promoted; attempt++) {
+                [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+                promoted = make_main(display.displayID) && CGMainDisplayID() == display.displayID;
+            }
+            printf("main %u (wanted %u)\n", CGMainDisplayID(), display.displayID);
         }
         printf("display %u\n", display.displayID);
         fflush(stdout);
