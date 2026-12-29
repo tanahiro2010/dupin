@@ -52,7 +52,7 @@ dupin=
 [ "$launch" = "before" ] && start_dupin
 
 for cycle in $(seq 1 "$cycles"); do
-    VD_SERIAL=2 "$out/vdisplay" "${EXT_WIDTH:-1920}" "${EXT_HEIGHT:-1080}" "${EXT_HIDPI:-0}" > "$out/external-$cycle.log" 2>&1 &
+    VD_SERIAL=${EXT_SERIAL:-2} "$out/vdisplay" "${EXT_WIDTH:-1920}" "${EXT_HEIGHT:-1080}" "${EXT_HIDPI:-0}" ${EXT_MAIN:+main} > "$out/external-$cycle.log" 2>&1 &
     external_pid=$!
     sleep 5
     external=$(display_id "$out/external-$cycle.log")

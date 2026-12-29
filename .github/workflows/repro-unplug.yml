@@ -28,22 +28,31 @@ jobs:
         run: |
           system_profiler SPDisplaysDataType || true
           sw_vers
-      - name: 1x external goes away, Dupin running
-        if: always()
-        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-running before
-      - name: 1x external plugged four times, Dupin running
+      - name: 1x main external goes away, Dupin running
         if: always()
         env:
-          CYCLES: '4'
-        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-cycles before
-      - name: 1x external plugged three times, Dupin started after
+          EXT_MAIN: '1'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-main-running before
+      - name: 1x main external plugged three times, Dupin started after
         if: always()
         env:
+          EXT_MAIN: '1'
           CYCLES: '3'
-        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-fresh after
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-main-fresh after
+      - name: 2x main external plugged three times, Dupin running
+        if: always()
+        env:
+          EXT_MAIN: '1'
+          EXT_SERIAL: '3'
+          EXT_WIDTH: '1280'
+          EXT_HEIGHT: '720'
+          EXT_HIDPI: '1'
+          CYCLES: '3'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-2x-main-cycles before
       - name: 2x external goes away, Dupin running
         if: always()
         env:
+          EXT_SERIAL: '4'
           EXT_WIDTH: '1280'
           EXT_HEIGHT: '720'
           EXT_HIDPI: '1'
