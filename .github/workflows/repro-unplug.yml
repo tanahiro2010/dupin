@@ -3,6 +3,7 @@ name: Repro unplug
 on:
   push:
     branches: [repro/unplug]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,48 +28,26 @@ jobs:
         run: |
           system_profiler SPDisplaysDataType || true
           sw_vers
-      - name: Top hidden, 1x
+      - name: 1x external goes away, Dupin running
+        if: always()
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-running before
+      - name: 1x external plugged four times, Dupin running
         if: always()
         env:
-          POSITION: top
-          ROWS: '8'
-          QUERY: a
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-hidden-1x 2560 1440 0 hidden
-      - name: Top hidden, 2x
+          CYCLES: '4'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-cycles before
+      - name: 1x external plugged three times, Dupin started after
         if: always()
         env:
-          POSITION: top
-          ROWS: '8'
-          QUERY: a
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-hidden-2x 1440 900 1 hidden
-      - name: Top visible, 1x
+          CYCLES: '3'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-1x-fresh after
+      - name: 2x external goes away, Dupin running
         if: always()
         env:
-          POSITION: top
-          ROWS: '8'
-          QUERY: a
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-visible-1x 2560 1440 0 visible
-      - name: Top visible, 2x
-        if: always()
-        env:
-          POSITION: top
-          ROWS: '8'
-          QUERY: a
-        run: scripts/repro/unplug.sh target/debug/dupin target/repro/top-visible-2x 1440 900 1 visible
-      - name: 2x main goes away, hidden
-        if: always()
-        env:
-          POSITION: top
-          ROWS: '8'
-          QUERY: a
-        run: scripts/repro/unplug-main.sh target/debug/dupin target/repro/main-2x-hidden 1470 956 hidden
-      - name: 2x main goes away, visible
-        if: always()
-        env:
-          POSITION: top
-          ROWS: '8'
-          QUERY: a
-        run: scripts/repro/unplug-main.sh target/debug/dupin target/repro/main-2x-visible 1470 956 visible
+          EXT_WIDTH: '1280'
+          EXT_HEIGHT: '720'
+          EXT_HIDPI: '1'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-2x-running before
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

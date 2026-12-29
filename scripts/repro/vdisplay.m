@@ -37,7 +37,11 @@ static BOOL make_main(CGDirectDisplayID display) {
     if (CGBeginDisplayConfiguration(&config) != kCGErrorSuccess) return NO;
     CGRect bounds = CGDisplayBounds(display);
     CGConfigureDisplayOrigin(config, display, 0, 0);
-    CGConfigureDisplayOrigin(config, previous, (int32_t)bounds.size.width, 0);
+    if (getenv("VD_MIRROR")) {
+        CGConfigureDisplayMirrorOfDisplay(config, previous, display);
+    } else {
+        CGConfigureDisplayOrigin(config, previous, (int32_t)bounds.size.width, 0);
+    }
     return CGCompleteDisplayConfiguration(config, kCGConfigureForSession) == kCGErrorSuccess;
 }
 
@@ -59,7 +63,7 @@ int main(int argc, char **argv) {
         descriptor.sizeInMillimeters = CGSizeMake(width * 0.25, height * 0.25);
         descriptor.vendorID = 0x1234;
         descriptor.productID = 0x5678;
-        descriptor.serialNum = 1;
+        descriptor.serialNum = getenv("VD_SERIAL") ? (unsigned int)atoi(getenv("VD_SERIAL")) : 1;
 
         CGVirtualDisplay *display = [[CGVirtualDisplay alloc] initWithDescriptor:descriptor];
         if (!display) {
