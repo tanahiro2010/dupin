@@ -50,9 +50,24 @@ snap 0-builtin-only
 
 dupin=
 [ "$launch" = "before" ] && start_dupin
+[ "${SETTINGS_OPEN:-0}" = "1" ] && open -a "System Settings" && sleep 5
 
 for cycle in $(seq 1 "$cycles"); do
-    VD_SERIAL=${EXT_SERIAL:-2} "$out/vdisplay" "${EXT_WIDTH:-1920}" "${EXT_HEIGHT:-1080}" "${EXT_HIDPI:-0}" ${EXT_MAIN:+main} > "$out/external-$cycle.log" 2>&1 &
+    ext_width=${EXT_WIDTH:-1920}
+    ext_height=${EXT_HEIGHT:-1080}
+    ext_hidpi=${EXT_HIDPI:-0}
+    ext_main=${EXT_MAIN:-0}
+    if [ "${MIXED_CYCLES:-0}" = "1" ]; then
+        case $(( (cycle - 1) % 4 )) in
+            0) ext_width=1920; ext_height=1080; ext_hidpi=0; ext_main=1 ;;
+            1) ext_width=1280; ext_height=720; ext_hidpi=1; ext_main=0 ;;
+            2) ext_width=1280; ext_height=720; ext_hidpi=1; ext_main=1 ;;
+            3) ext_width=1920; ext_height=1080; ext_hidpi=0; ext_main=0 ;;
+        esac
+    fi
+    main_arg=()
+    [ "$ext_main" = "1" ] && main_arg=(main)
+    VD_SERIAL=${EXT_SERIAL:-2} "$out/vdisplay" "$ext_width" "$ext_height" "$ext_hidpi" "${main_arg[@]}" > "$out/external-$cycle.log" 2>&1 &
     external_pid=$!
     sleep 5
     external=$(display_id "$out/external-$cycle.log")

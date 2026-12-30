@@ -57,6 +57,18 @@ jobs:
           EXT_HEIGHT: '720'
           EXT_HIDPI: '1'
         run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-2x-running before
+      - name: Mixed main and scale changes, Dupin running
+        if: always()
+        env:
+          CYCLES: '4'
+          MIXED_CYCLES: '1'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-mixed-cycles before
+      - name: Unplug while Settings is open
+        if: always()
+        env:
+          EXT_MAIN: '1'
+          SETTINGS_OPEN: '1'
+        run: scripts/repro/unplug-external.sh target/debug/dupin target/repro/ext-settings-open before
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
