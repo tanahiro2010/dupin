@@ -33,10 +33,10 @@ hide() {
 }
 
 start_dupin() {
-    "$bin" > "$out/dupin.log" 2>&1 &
+    "$bin" > "$out/dupin.stdout.log" 2> "$out/dupin.stderr.log" &
     dupin=$!
     for _ in $(seq 1 90); do
-        grep -q 'registered' "$out/dupin.log" && break
+        grep -q 'registered' "$out/dupin.stdout.log" && break
         sleep 1
     done
     sleep 3
@@ -96,4 +96,4 @@ hide
 
 kill $dupin
 kill $builtin_pid
-echo "--- dupin.log"; tail -200 "$out/dupin.log"
+echo "--- dupin.stderr.log"; tail -200 "$out/dupin.stderr.log"

@@ -22,10 +22,10 @@ dupin-backdrop = { path = "crates/dupin-backdrop" }
 dupin-settings = { path = "crates/dupin-settings" }
 dupin-sync = { path = "crates/dupin-sync" }
 
-rune = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18", default-features = false }
-rune-kit = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18", default-features = false }
-rune-notify = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-rune-theme-opencode = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
+rune = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc", default-features = false }
+rune-kit = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc", default-features = false }
+rune-notify = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+rune-theme-opencode = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
 
 libc = "0.2"
 objc2 = "0.6"
@@ -52,15 +52,15 @@ wgpu = { version = "30.0.2", default-features = false }
 naga = { version = "30.0.1", default-features = false, features = ["wgsl-in"] }
 
 [patch.crates-io]
-winit = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "a4dfd7be2aaf78828bad99f342fb1874fb2d7f18" }
+winit = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+sctk-adwaita = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+parley_engine = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+wgpu-hal = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+naga = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+accesskit_windows = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+accesskit_atspi_common = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+accesskit_unix = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
+accesskit_macos = { git = "https://github.com/tanahiro2010/rune", rev = "7284dcf5cc" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
